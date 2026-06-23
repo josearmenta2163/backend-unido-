@@ -1,15 +1,18 @@
-from sqlalchemy import String, Numeric, Boolean, Text, JSON, ForeignKey, Integer
+# models/Product.py
+from sqlalchemy import String, Numeric, Boolean, Text, JSON, ForeignKey, Integer, DateTime
 from decimal import Decimal
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
+from datetime import datetime
 import uuid
 from app.database.Connection import Base
 
 class Product(Base):
     __tablename__ = "products"
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        primary_key=True, 
+        primary_key=True,
         default=uuid.uuid4
     )
 
@@ -20,16 +23,15 @@ class Product(Base):
     )
 
     price: Mapped[Decimal] = mapped_column(
-        Numeric(10,2),
+        Numeric(10, 2),
         default=0,
         nullable=False
     )
 
-    images:  Mapped[list[str]] = mapped_column(
+    images: Mapped[list[str]] = mapped_column(
         JSON,
         nullable=True
     )
-
 
     discount_enable: Mapped[bool] = mapped_column(
         Boolean,
@@ -37,8 +39,8 @@ class Product(Base):
         nullable=False
     )
 
-    discount_value: Mapped[int] = mapped_column(
-        Numeric(10,2),
+    discount_value: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
         default=0,
         nullable=False
     )
@@ -59,7 +61,6 @@ class Product(Base):
         nullable=True
     )
 
-
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("company.id"),
@@ -72,23 +73,32 @@ class Product(Base):
         nullable=True
     )
 
-    #Relacion con empresa
+    # 👇 Campo adicional para ordenar productos por fecha
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    # Relación con empresa
     company: Mapped["Company"] = relationship(
         "Company",
         back_populates="products"
     )
 
-    #Relacion con la tabla products
+    # Relación con catálogo
     catalog: Mapped["Catalog"] = relationship(
         "Catalog",
         back_populates="products"
     )
 
+
 class Catalog(Base):
     __tablename__ = "catalog"
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        primary_key=True, 
+        primary_key=True,
         default=uuid.uuid4
     )
 
